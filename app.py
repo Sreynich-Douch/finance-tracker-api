@@ -8,7 +8,6 @@ from transactions import transactions
 
 app = Flask(__name__)
 
-# In production, secret key comes from environment variable
 app.config['JWT_SECRET_KEY'] = os.environ.get(
     'JWT_SECRET_KEY',
     'finance-secret-key-change-in-production'
@@ -20,7 +19,11 @@ app.register_blueprint(auth)
 app.register_blueprint(categories)
 app.register_blueprint(transactions)
 
+init_db()                  # ✅ HERE — outside everything
+
+@app.route('/')
+def health_check():
+    return {"status": "Finance Tracker API is running!"}, 200
 
 if __name__ == '__main__':
-    init_db()
-    app.run(debug=False)        # debug=False in production!
+    app.run(debug=False)   # ✅ No init_db() here anymore
